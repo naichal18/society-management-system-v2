@@ -23,26 +23,23 @@ const connectDB = async () => {
             return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, ' ');
         };
 
-        // --- Unconditional Admin & Resident Seeding ---
+        // --- Optional admin seeding: credentials come from env vars only ---
         const User = require('../models/User');
         const adminCount = await User.countDocuments({ role: 'admin' });
-        if (adminCount === 0) {
-            await User.create({
-                name: 'System Admin', email: 'admin', phone: '1234567890', password: 'admin123',
-                role: 'admin', flat: 'Admin', block: 'Office Wing', floor: 'Ground Floor',
-                ownershipStatus: 'Owner', moveInDate: '10 Jan 2023'
-            });
-            console.log('Default admin seeded (Email: admin, Password: admin123)');
-        }
+        const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+        const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
-        const residentCount = await User.countDocuments({ role: 'resident' });
-        if (residentCount === 0) {
+        if (adminCount === 0 && ADMIN_EMAIL && ADMIN_PASSWORD) {
             await User.create({
-                name: 'Test Resident', email: 'resident', phone: '9876543210', password: 'resident123',
-                role: 'resident', flat: 'A-101', block: 'A Wing', floor: '1st Floor',
+                name: process.env.ADMIN_NAME || 'System Admin',
+                email: ADMIN_EMAIL,
+                phone: process.env.ADMIN_PHONE || '',
+                password: ADMIN_PASSWORD,
+                role: 'admin',
+                flat: 'Admin', block: 'Office Wing', floor: 'Ground Floor',
                 ownershipStatus: 'Owner', moveInDate: '10 Jan 2023'
             });
-            console.log('Default resident seeded (Email: resident, Password: resident123)');
+            console.log('Admin account created from ADMIN_EMAIL / ADMIN_PASSWORD');
         }
 
         // --- Unconditional Mock Data Seeding (Removed Host Restrictions) ---
